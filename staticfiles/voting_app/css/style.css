@@ -1,0 +1,15 @@
+.img-text{
+    display: flex;
+    justify-content: center;
+    color: white;
+    background-color: rgb(63, 56, 56);
+    z-index: 5;
+    align-items: center;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    border-radius: 5px;
+    font-size: 12px;
+    text-align: center;
+    font-weight: bold;
+}

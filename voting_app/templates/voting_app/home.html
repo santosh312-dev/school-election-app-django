@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>KMC School Election 2082</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-blue-100 via-white to-green-100 min-h-screen flex flex-col items-center py-10">
+    {% load static %}
+
+    <!-- Logo Section -->
+    <div class="mb-6">
+        <img src="{% static 'voting_app/images/kmc_logo.png' %}" alt="KMC School Logo" style="width: 450px; height: auto;">
+
+    </div>
+
+    <!-- Title -->
+    <h1 class="text-4xl font-extrabold text-blue-700 mb-4 text-center">KMC School Election 2082 Session</h1>
+    <p class="text-gray-600 text-lg mb-8 text-center max-w-2xl">
+        Welcome to the official voting platform for selecting your school leaders. Cast your votes wisely and make your house and school proud!
+    </p>
+
+    <!-- Navigation Buttons -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-4xl px-4">
+        
+        <!-- Prefects and Vice Prefects -->
+        <a href="{% url 'prefects_vote' %}" class="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-6 px-6 rounded-lg shadow-lg flex items-center justify-center text-center transition">
+            Vote for Prefects and Vice Prefects
+        </a>
+
+        <!-- Red House -->
+        <a href="{% url 'red_house_vote' %}" class="bg-red-500 hover:bg-red-700 text-white font-bold py-6 px-6 rounded-lg shadow-lg flex items-center justify-center text-center transition">
+            Vote for Red House
+        </a>
+
+        <!-- Green House -->
+        <a href="{% url 'green_house_vote' %}" class="bg-green-500 hover:bg-green-700 text-white font-bold py-6 px-6 rounded-lg shadow-lg flex items-center justify-center text-center transition">
+            Vote for Green House
+        </a>
+
+        <!-- Blue House -->
+        <a href="{% url 'blue_house_vote' %}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-6 px-6 rounded-lg shadow-lg flex items-center justify-center text-center transition">
+            Vote for Blue House
+        </a>
+
+        <!-- Yellow House -->
+        <a href="{% url 'yellow_house_vote' %}" class="bg-yellow-400 hover:bg-yellow-600 text-white font-bold py-6 px-6 rounded-lg shadow-lg flex items-center justify-center text-center transition">
+            Vote for Yellow House
+        </a>
+
+        <!-- Middle Block Captain -->
+        <a href="{% url 'middle_home' %}" class="bg-pink-500 hover:bg-pink-700 text-white font-bold py-6 px-6 rounded-lg shadow-lg flex items-center justify-center text-center transition">
+            Vote for Middle Block Captain
+        </a>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-10 text-gray-500 text-sm">
+        © 2082 KMC School | School Election System
+    </footer>
+
+</body>
+</html>

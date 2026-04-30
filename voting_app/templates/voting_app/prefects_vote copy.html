@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KMC School Election 2082</title>
+
+    <!-- Tailwind CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.15/dist/tailwind.min.css" rel="stylesheet" />
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+      body, html {
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        background-color: #f3f4f6;
+      }
+
+      .main-container {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 10px;
+      }
+
+      .header {
+        flex: 0 0 auto;
+        text-align: center;
+        margin-bottom: 5px;
+      }
+
+      .header img {
+        width: 120px;
+        margin: 0 auto;
+      }
+
+      .header-text {
+        margin-top: 6px;
+        font-size: 22px;
+        font-weight: bold;
+        color: #2c3e50;
+      }
+
+      .form-container {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+      }
+
+      .form-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: start;
+        padding: 5px 0;
+      }
+
+      .form-heading {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      .div-container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 5px;
+      }
+
+      .selectable-div {
+        width: 90px;
+        height: 90px;
+        background-color: #e2e8f0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .selectable-div img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 6px;
+      }
+
+      .selectable-div.selected {
+        border-color: #4caf50;
+        box-shadow: 0 0 8px rgba(76, 175, 80, 0.6);
+      }
+
+      .selectable-div:hover {
+        background-color: #cbd5e1;
+      }
+
+      .submit-container {
+        text-align: center;
+        margin-top: 10px;
+      }
+
+      .submit-btn {
+        background-color: #3498db;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 25px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      .submit-btn:hover {
+        background-color: #2980b9;
+      }
+    </style>
+  </head>
+
+  <body>
+    {% load static %}
+    <div class="main-container">
+
+      <!-- Header -->
+      <div class="header">
+        <img src="{% static 'voting_app/images/kmc_logo.png' %}" alt="KMC School Logo" />
+        <div class="header-text">KMC School Election 2082</div>
+      </div>
+
+      <!-- Voting Form -->
+      <div class="form-container">
+        <form method="POST" action="{% url 'prefects_vote' %}" id="selection-form" class="flex flex-col h-full">
+          {% csrf_token %}
+
+          <!-- Prefect Boy Section -->
+          <div class="form-section">
+            <div class="form-heading">Prefect Boy</div>
+            <div class="div-container" id="section-1">
+              {% for candidate in prefect_boy_candidates %}
+                <div class="selectable-div" data-candidate="{{ candidate.id }}">
+                  <img src="{{ candidate.photo.url }}" alt="{{ candidate.name }}" />
+                </div>
+              {% empty %}
+                <p>No candidates available.</p>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Prefect Girl Section -->
+          <div class="form-section">
+            <div class="form-heading">Prefect Girl</div>
+            <div class="div-container" id="section-2">
+              {% for candidate in prefect_girl_candidates %}
+                <div class="selectable-div" data-candidate="{{ candidate.id }}">
+                  <img src="{{ candidate.photo.url }}" alt="{{ candidate.name }}" />
+                </div>
+              {% empty %}
+                <p>No candidates available.</p>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Vice Prefect Boy Section -->
+          <div class="form-section">
+            <div class="form-heading">Vice Prefect Boy</div>
+            <div class="div-container" id="section-3">
+              {% for candidate in vice_prefect_boy_candidates %}
+                <div class="selectable-div" data-candidate="{{ candidate.id }}">
+                  <img src="{{ candidate.photo.url }}" alt="{{ candidate.name }}" />
+                </div>
+              {% empty %}
+                <p>No candidates available.</p>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Vice Prefect Girl Section -->
+          <div class="form-section">
+            <div class="form-heading">Vice Prefect Girl</div>
+            <div class="div-container" id="section-4">
+              {% for candidate in vice_prefect_girl_candidates %}
+                <div class="selectable-div" data-candidate="{{ candidate.id }}">
+                  <img src="{{ candidate.photo.url }}" alt="{{ candidate.name }}" />
+                </div>
+              {% empty %}
+                <p>No candidates available.</p>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="submit-container">
+            <button type="submit" class="submit-btn">Submit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+      const form = document.getElementById('selection-form');
+      const sections = document.querySelectorAll('.form-section');
+
+      // Handle selection
+      document.querySelectorAll('.selectable-div').forEach(div => {
+        div.addEventListener('click', () => {
+          const parentSection = div.closest('.form-section');
+          parentSection.querySelectorAll('.selectable-div').forEach(d => d.classList.remove('selected'));
+          div.classList.add('selected');
+        });
+      });
+
+      // Handle form submission
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        let formValid = false;
+
+        sections.forEach(section => {
+          if (section.querySelector('.selectable-div.selected')) {
+            formValid = true;
+          }
+        });
+
+        if (!formValid) {
+          Swal.fire({
+            title: "Error!",
+            text: "Please select one candidate from each section.",
+            icon: "error",
+            confirmButtonColor: "#e74c3c",
+            confirmButtonText: "OK",
+          });
+        } else {
+          Swal.fire({
+            title: "Success!",
+            text: "Your vote has been submitted successfully.",
+            icon: "success",
+            confirmButtonColor: "#3498db",
+            confirmButtonText: "OK",
+          }).then(() => {
+            form.submit();
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

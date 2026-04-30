@@ -1,0 +1,210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Red House Election</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.15/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'voting_app/css/style.css' %}" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      body,
+      html {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        /*overflow: hidden;*/
+      }
+      .selectable-div {
+        width: 100px;
+        height: 100px;
+        background-color: #e1ea67;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid transparent;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: bold;
+      }
+      .selectable-div.selected {
+        border-color: #007bff;
+        background-color: #e1ea67;
+      }
+    </style>
+  </head>
+  <body class="bg-blue-50 flex flex-col justify-between h-screen">
+    <!-- Header Section -->
+    <div class="flex flex-col items-center mt-2">
+      <img
+        src="{% static 'voting_app/images/kmc_logo.png' %}"
+        alt="KMC School Logo"
+        class="w-auto h-16 mb-1"
+      />
+      <h1 class="text-xl font-bold text-center text-blue-700">
+        KMC School Election 2082
+      </h1>
+    </div>
+
+    <!-- Voting Form -->
+    <form
+      method="POST"
+      action="{% url 'cast_vote' %}"
+      id="voting-form"
+      class="flex flex-col flex-grow space-y-3 px-2 pb-2"
+    >
+      {% csrf_token %}
+
+      <div class="flex-grow overflow-hidden grid grid-rows-3 gap-2">
+
+        <!-- Red House Captain -->
+        <div class="text-center overflow-hidden">
+          <h2 class="text-lg font-semibold mb-1">Red House Captain</h2>
+          <div class="flex flex-wrap justify-center gap-2">
+            {% for candidate in red_house_captains %}
+            <div style="position: relative;"
+              class="selectable-div"
+              onclick="selectDiv(this, 'captain')"
+              data-category="{{ candidate.category }}"
+            >
+              <img
+                src="{{ candidate.photo.url }}"
+                alt="{{ candidate.name }}"
+                style="width: 100%; height: 100%; border-radius: 5px; object-fit: cover;"
+              />
+              <span class="img-text">{{ candidate.name }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Red House Vice Captain -->
+        <div class="text-center overflow-hidden">
+          <h2 class="text-lg font-semibold mb-1">Red House Vice Captain</h2>
+          <div class="flex flex-wrap justify-center gap-2">
+            {% for candidate in red_house_vice_captains %}
+            <div style="position: relative;"
+              class="selectable-div"
+              onclick="selectDiv(this, 'vice_captain')"
+              data-category="{{ candidate.category }}"
+            >
+              <img
+                src="{{ candidate.photo.url }}"
+                alt="{{ candidate.name }}"
+                style="width: 100%; height: 100%; border-radius: 5px; object-fit: cover;"
+              />
+              <span class="img-text">{{ candidate.name }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Red House Middle Block Captain -->
+        <div class="text-center overflow-hidden">
+          <h2 class="text-lg font-semibold mb-1">Red House Middle Block Captain</h2>
+          <div class="flex flex-wrap justify-center gap-2">
+            {% for candidate in red_house_middle_captains %}
+            <div style="position: relative;"
+              class="selectable-div"
+              onclick="selectDiv(this, 'middle_block')"
+              data-category="{{ candidate.category }}"
+            >
+              <img
+                src="{{ candidate.photo.url }}"
+                alt="{{ candidate.name }}"
+                style="width: 100%; height: 100%; border-radius: 5px; object-fit: cover;"
+              />
+              <span class="img-text">{{ candidate.name }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Hidden Fields -->
+      <input type="hidden" name="c_name" id="c_name" />
+      <input type="hidden" name="c_category" id="c_category" />
+      <input type="hidden" name="vc_name" id="vc_name" />
+      <input type="hidden" name="vc_category" id="vc_category" />
+      <input type="hidden" name="mbc_name" id="mbc_name" />
+      <input type="hidden" name="mbc_category" id="mbc_category" />
+
+      <!-- Submit Button -->
+      <div class="flex justify-center">
+        <button
+          type="submit"
+          class="bg-blue-600 hover:bg-blue-800 text-white font-semibold py-2 px-6 rounded-full"
+        >
+          Submit Vote
+        </button>
+      </div>
+    </form>
+
+    <!-- JavaScript Logic -->
+    <script>
+      const selectedDivs = {};
+
+      function selectDiv(div, group) {
+        if (selectedDivs[group]) {
+          selectedDivs[group].classList.remove("selected");
+        }
+        div.classList.add("selected");
+        selectedDivs[group] = div;
+
+        const img = div.querySelector("img");
+        const name = img.alt;
+        const category = div.getAttribute("data-category");
+
+        if (group === "captain") {
+          document.getElementById("c_name").value = name;
+          document.getElementById("c_category").value = category;
+        } else if (group === "vice_captain") {
+          document.getElementById("vc_name").value = name;
+          document.getElementById("vc_category").value = category;
+        } else if (group === "middle_block") {
+          document.getElementById("mbc_name").value = name;
+          document.getElementById("mbc_category").value = category;
+        }
+      }
+
+      document.getElementById("voting-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        if (
+          !selectedDivs["captain"] &&
+          !selectedDivs["vice_captain"] &&
+          !selectedDivs["middle_block"]
+        ) {
+          Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            text: "Please select atleast one candidate from any position!",
+            timer: 2000,
+            timerProgressBar: true,
+            showConfirmButton: false,
+          });
+          return;
+        }
+
+        Swal.fire({
+              icon: "success",
+              title: "Success!",
+              text: "Your vote has been casted successfully!",
+              timer: 1000,
+              timerProgressBar: true,
+              showConfirmButton: false
+            }).then(() => {
+          Object.values(selectedDivs).forEach((div) => div.classList.remove("selected"));
+          for (const key in selectedDivs) delete selectedDivs[key];
+          document.getElementById("voting-form").submit();
+        });
+      });
+    </script>
+  </body>
+</html>

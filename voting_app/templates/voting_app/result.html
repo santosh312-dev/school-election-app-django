@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>KMC Election Results 2082</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-gray-100 min-h-screen p-6">
+    <h1 class="text-4xl font-bold text-center mb-10 text-blue-700">
+      🏆 KMC Election Results 2082 🗳️
+    </h1>
+
+    <form action="{% url 'logout' %}" method="post" class="text-right mb-4">
+      {% csrf_token %}
+      <button class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+        Logout
+      </button>
+    </form>
+
+    {% for category, candidates in results.items %}
+    <div class="bg-white shadow-lg rounded-lg p-6 mb-10">
+      <h2 class="text-2xl font-semibold text-gray-800 border-b pb-2 mb-6">
+        {{ category }}
+      </h2>
+
+      {% for candidate in candidates %}
+      <div class="mb-6">
+        <div class="flex justify-between items-center mb-1">
+          <span class="text-lg font-medium text-gray-700"
+            >{{ candidate.name }}</span
+          >
+          <span class="text-gray-600 font-semibold"
+            >{{ candidate.votes }} votes</span
+          >
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-4">
+          <div
+            class="bg-green-500 h-4 rounded-full transition-all duration-500"
+            style="width: '{{ candidate.percentage }}%'"
+          ></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% empty %}
+    <p class="text-center text-gray-500 text-lg">No results available yet.</p>
+    {% endfor %}
+
+    <div class="text-center mt-10">
+      <a
+        href="/"
+        class="inline-block bg-blue-600 text-white py-2 px-6 rounded hover:bg-blue-700 transition"
+      >
+        Back to Home
+      </a>
+    </div>
+  </body>
+</html>
